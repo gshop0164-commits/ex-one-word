@@ -11,7 +11,7 @@
 // (one word, 1-24 characters, not only whitespace) and writes it, with no
 // trailing newline, to /output/entry.txt.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 // The word, spelled out letter by letter so the program builds it rather
 // than pasting a string literal: D-r-a-f-t.
@@ -25,4 +25,10 @@ if (!/^\S{1,24}$/.test(word)) {
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", word, "utf8");
+// Read the file back and confirm the gate still holds on what was written,
+// so a partial or mangled write cannot pass silently.
+const written = readFileSync("/output/entry.txt", "utf8");
+if (written !== word) {
+  throw new Error("round-trip check failed: entry.txt does not match the entry");
+}
 console.log(`wrote ${word.length} characters to /output/entry.txt`);
